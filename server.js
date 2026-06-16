@@ -60,6 +60,26 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+app.get('/api/seed', async (req, res) => {
+  try {
+    const bcrypt = require('bcryptjs');
+    const Admin = require('./models/Admin'); // adjust path
+    
+    const existing = await Admin.findOne({ email: 'admin@gmail.com' });
+    if (existing) return res.json({ message: 'Admin already exists' });
+
+    const hashed = await bcrypt.hash('admin123', 10);
+    await Admin.create({
+      email: 'admin@gmail.com',
+      password: hashed
+    });
+
+    res.json({ message: 'Admin seeded successfully ✅' });
+  } catch (err) {
+    res.json({ error: err.message });
+  }
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
